@@ -41,6 +41,28 @@ class SaveFileManager(private val metadataParser: SaveMetadataParser, private va
         }
     }
 
+    /** Names of all save folders, including ones whose metadata can't be read. */
+    suspend fun listSaveFolders(): List<String> {
+        val (fileAccess, basePath) = resolveLocation()
+        val savesDir = File(basePath)
+        return fileAccess.listDirectories(savesDir) ?: run {
+            check(!fileAccess.exists(savesDir)) { "Cannot read the saves folder: $basePath" }
+            emptyList()
+        }
+    }
+
+    /** Read one file of a save. Returns null if it doesn't exist, and throws if it can't be read. */
+    suspend fun readSaveFile(saveFolderName: String, filename: String): ByteArray? {
+        requireSafeName(saveFolderName)
+        requireSafeName(filename)
+        val (fileAccess, basePath) = resolveLocation()
+        val file = File(File(basePath, saveFolderName), filename)
+        return fileAccess.readFile(file) ?: run {
+            check(!fileAccess.exists(file)) { "Cannot read save file: $filename" }
+            null
+        }
+    }
+
     /**
      * Read all files for a specific local save.
      * Returns map of filename -> bytes.
@@ -102,6 +124,18 @@ class SaveFileManager(private val metadataParser: SaveMetadataParser, private va
                 fileAccess.deleteFile(tempFile)
                 if (!fileAccess.writeFile(targetFile, data)) {
                     AppLogger.e(TAG, "writeLocalSave: direct write also failed for $filename")
+                    return false
+                }
+            }
+
+            // Some devices report success but leave the old file in place, so check what is there now.
+            if (!fileAccess.readFile(targetFile).contentEquals(data)) {
+                AppLogger.w(TAG, "writeLocalSave: $filename was not replaced, deleting and rewriting it")
+                fileAccess.deleteFile(targetFile)
+                if (!fileAccess.writeFile(targetFile, data) ||
+                    !fileAccess.readFile(targetFile).contentEquals(data)
+                ) {
+                    AppLogger.e(TAG, "writeLocalSave: could not replace $filename")
                     return false
                 }
             }
