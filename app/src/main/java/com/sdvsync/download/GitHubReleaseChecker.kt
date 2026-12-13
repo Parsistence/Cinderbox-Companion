@@ -29,7 +29,7 @@ class GitHubReleaseChecker(private val context: Context, private val httpClient:
 
         const val CINDERBOX_REPO = "Ekyso/Cinderbox"
         const val SMAPI_REPO = "Ekyso/SMAPI-for-Cinderbox"
-        const val APP_REPO = "ObfuscatedVoid/Cinderbox-Companion"
+        const val APP_REPO = "Parsistence/Cinderbox-Companion"
         val CINDERBOX_ASSET_PATTERN = Regex("Cinderbox-.*\\.apk")
         val SMAPI_ASSET_PATTERN = Regex("smapi-internal.*\\.zip")
         val APP_ASSET_PATTERN = Regex("CinderboxCompanion-.*\\.apk")

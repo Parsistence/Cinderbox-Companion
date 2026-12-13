@@ -6,24 +6,27 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+val localProps = Properties().apply {
+    rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
+}
+
 android {
     namespace = "com.sdvsync"
     compileSdk = 35
+    // Optional: use whichever build-tools are installed locally instead of AGP's default.
+    localProps.getProperty("buildToolsVersion")?.let { buildToolsVersion = it }
 
     defaultConfig {
-        applicationId = "com.sdvsync"
+        // Differs from upstream so both can be installed; their signing keys differ.
+        applicationId = "com.sdvsync.play"
         minSdk = 26
         targetSdk = 35
-        versionCode = 14
-        versionName = "0.1.1"
+        versionCode = 1
+        versionName = "0.2.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     signingConfigs {
-        val localProps = Properties()
-        rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use {
-            localProps.load(it)
-        }
         create("release") {
             storeFile = file("${rootProject.projectDir}/keystore.jks")
             storePassword =
@@ -62,7 +65,7 @@ android {
     applicationVariants.all {
         outputs.all {
             (this as com.android.build.gradle.internal.api.BaseVariantOutputImpl).outputFileName =
-                "CinderboxCompanion-v$versionName.apk"
+                "CinderboxCompanion-SyncPlay-v$versionName.apk"
         }
     }
 
@@ -136,6 +139,7 @@ dependencies {
 
     // Testing
     testImplementation(libs.junit)
+    testImplementation(libs.mockk)
     androidTestImplementation("androidx.test:runner:1.6.2")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
 }

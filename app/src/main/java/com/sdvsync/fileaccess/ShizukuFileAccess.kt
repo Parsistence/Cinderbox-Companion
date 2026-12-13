@@ -4,6 +4,7 @@ import android.content.ComponentName
 import android.content.ServiceConnection
 import android.content.pm.PackageManager
 import android.os.IBinder
+import com.sdvsync.BuildConfig
 import com.sdvsync.logging.AppLogger
 import java.io.File
 import kotlinx.coroutines.Dispatchers
@@ -43,7 +44,7 @@ class ShizukuFileAccess : FileAccessStrategy {
         private val userServiceArgs by lazy {
             Shizuku.UserServiceArgs(
                 ComponentName(
-                    "com.sdvsync",
+                    BuildConfig.APPLICATION_ID,
                     FileService::class.java.name
                 )
             )

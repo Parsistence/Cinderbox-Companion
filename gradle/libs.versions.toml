@@ -3,6 +3,7 @@ agp = "8.10.1"
 kotlin = "2.1.0"
 ktlint = "14.0.1"
 junit = "4.13.2"
+mockk = "1.13.13"
 
 # AndroidX
 coreKtx = "1.15.0"
@@ -47,6 +48,7 @@ workRuntime = "2.9.1"
 shizuku = "13.1.5"
 
 [libraries]
+mockk = { module = "io.mockk:mockk", version.ref = "mockk" }
 # AndroidX
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 androidx-lifecycle-runtime-ktx = { group = "androidx.lifecycle", name = "lifecycle-runtime-ktx", version.ref = "lifecycleRuntimeKtx" }
