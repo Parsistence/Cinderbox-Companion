@@ -21,6 +21,7 @@ import com.sdvsync.ui.components.EmptyState
 import com.sdvsync.ui.components.ImportData
 import com.sdvsync.ui.components.PixelIconButton
 import com.sdvsync.ui.components.PixelLoadingSpinner
+import com.sdvsync.ui.components.PlayPanel
 import com.sdvsync.ui.components.RefreshData
 import com.sdvsync.ui.components.SaveCard
 import com.sdvsync.ui.components.StardewButton
@@ -30,6 +31,7 @@ import com.sdvsync.ui.components.StardewDialog
 import com.sdvsync.ui.components.StardewOutlinedButton
 import com.sdvsync.ui.components.StardewTopAppBar
 import com.sdvsync.ui.viewmodels.DashboardViewModel
+import com.sdvsync.ui.viewmodels.PlayViewModel
 import org.koin.androidx.compose.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -37,7 +39,8 @@ import org.koin.androidx.compose.koinViewModel
 fun DashboardScreen(
     onSaveClick: (String, Boolean, Boolean) -> Unit,
     onSyncLogClick: () -> Unit = {},
-    viewModel: DashboardViewModel = koinViewModel()
+    viewModel: DashboardViewModel = koinViewModel(),
+    playViewModel: PlayViewModel = koinViewModel()
 ) {
     val state by viewModel.state.collectAsState()
     val toastContext = LocalContext.current
@@ -140,83 +143,90 @@ fun DashboardScreen(
             )
         }
     ) { padding ->
-        PullToRefreshBox(
-            isRefreshing = state.isRefreshing,
-            onRefresh = { viewModel.refresh(isUserRefresh = true) },
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-        ) {
-            when {
-                state.isLoading -> {
-                    Box(modifier = Modifier.fillMaxSize()) {
-                        PixelLoadingSpinner(
-                            modifier = Modifier.align(Alignment.Center)
-                        )
-                    }
-                }
-                state.error != null -> {
-                    Box(modifier = Modifier.fillMaxSize()) {
-                        Column(
-                            modifier = Modifier
-                                .align(Alignment.Center)
-                                .padding(24.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Text(
-                                state.error!!,
-                                color = MaterialTheme.colorScheme.error,
-                                style = MaterialTheme.typography.bodyLarge
+        Column(modifier = Modifier.fillMaxSize().padding(padding)) {
+            PlayPanel(
+                viewModel = playViewModel,
+                onSynced = { viewModel.refresh(isUserRefresh = true) },
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)
+            )
+            PullToRefreshBox(
+                isRefreshing = state.isRefreshing,
+                onRefresh = { viewModel.refresh(isUserRefresh = true) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+            ) {
+                when {
+                    state.isLoading -> {
+                        Box(modifier = Modifier.fillMaxSize()) {
+                            PixelLoadingSpinner(
+                                modifier = Modifier.align(Alignment.Center)
                             )
-                            Spacer(Modifier.height(16.dp))
-                            StardewButton(onClick = { viewModel.refresh() }) {
-                                Text(stringResource(R.string.action_retry))
-                            }
                         }
                     }
-                }
-                state.saves.isEmpty() -> {
-                    Box(modifier = Modifier.fillMaxSize()) {
-                        EmptyState(
-                            title = stringResource(R.string.dashboard_no_saves),
-                            subtitle = "Pull to refresh or check your save files",
-                            modifier = Modifier
-                                .align(Alignment.Center)
-                                .padding(24.dp)
-                        )
-                    }
-                }
-                else -> {
-                    LazyColumn(
-                        modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        if (state.isStagingMode) {
-                            item {
-                                StardewCard {
-                                    Column(modifier = Modifier.padding(12.dp)) {
-                                        Text(
-                                            stringResource(R.string.staging_mode_title),
-                                            style = MaterialTheme.typography.titleSmall,
-                                            color = MaterialTheme.colorScheme.tertiary
-                                        )
-                                        Spacer(Modifier.height(4.dp))
-                                        Text(
-                                            stringResource(R.string.staging_mode_description),
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
+                    state.error != null -> {
+                        Box(modifier = Modifier.fillMaxSize()) {
+                            Column(
+                                modifier = Modifier
+                                    .align(Alignment.Center)
+                                    .padding(24.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Text(
+                                    state.error!!,
+                                    color = MaterialTheme.colorScheme.error,
+                                    style = MaterialTheme.typography.bodyLarge
+                                )
+                                Spacer(Modifier.height(16.dp))
+                                StardewButton(onClick = { viewModel.refresh() }) {
+                                    Text(stringResource(R.string.action_retry))
                                 }
                             }
                         }
-                        itemsIndexed(state.saves) { index, save ->
-                            StaggeredAnimatedItem(index = index) {
-                                SaveCard(
-                                    save = save,
-                                    onClick = { onSaveClick(save.folderName, save.hasCloud, save.hasLocal) }
-                                )
+                    }
+                    state.saves.isEmpty() -> {
+                        Box(modifier = Modifier.fillMaxSize()) {
+                            EmptyState(
+                                title = stringResource(R.string.dashboard_no_saves),
+                                subtitle = "Pull to refresh or check your save files",
+                                modifier = Modifier
+                                    .align(Alignment.Center)
+                                    .padding(24.dp)
+                            )
+                        }
+                    }
+                    else -> {
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = PaddingValues(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            if (state.isStagingMode) {
+                                item {
+                                    StardewCard {
+                                        Column(modifier = Modifier.padding(12.dp)) {
+                                            Text(
+                                                stringResource(R.string.staging_mode_title),
+                                                style = MaterialTheme.typography.titleSmall,
+                                                color = MaterialTheme.colorScheme.tertiary
+                                            )
+                                            Spacer(Modifier.height(4.dp))
+                                            Text(
+                                                stringResource(R.string.staging_mode_description),
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                            itemsIndexed(state.saves) { index, save ->
+                                StaggeredAnimatedItem(index = index) {
+                                    SaveCard(
+                                        save = save,
+                                        onClick = { onSaveClick(save.folderName, save.hasCloud, save.hasLocal) }
+                                    )
+                                }
                             }
                         }
                     }

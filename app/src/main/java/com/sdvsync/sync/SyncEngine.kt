@@ -160,11 +160,12 @@ class SyncEngine(
 
     /**
      * Push a save from local device to Steam Cloud.
-     * Always backs up the existing cloud save before overwriting.
+     * Backs up the existing cloud save before overwriting, unless [backupCloud] is false.
      */
     suspend fun pushSave(
         saveFolderName: String,
         force: Boolean = false,
+        backupCloud: Boolean = true,
         onProgress: ((String) -> Unit)? = null
     ): SyncResult {
         try {
@@ -231,7 +232,7 @@ class SyncEngine(
             }
 
             // Step 4: Back up existing cloud save before overwriting
-            if (cloudFileList != null && cloudFileList.isNotEmpty()) {
+            if (backupCloud && !cloudFileList.isNullOrEmpty()) {
                 try {
                     onProgress?.invoke(context.getString(R.string.sync_progress_backing_up_cloud))
 

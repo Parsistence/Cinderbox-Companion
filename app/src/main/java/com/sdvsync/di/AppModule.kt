@@ -4,6 +4,7 @@ import com.sdvsync.cinderbox.CinderboxPaths
 import com.sdvsync.download.AppUpdateManager
 import com.sdvsync.download.GameDownloadManager
 import com.sdvsync.download.GitHubReleaseChecker
+import com.sdvsync.fileaccess.AllFilesAccess
 import com.sdvsync.fileaccess.FileAccessDetector
 import com.sdvsync.fileaccess.FileAccessStrategy
 import com.sdvsync.fileaccess.SAFFileAccess
@@ -13,6 +14,8 @@ import com.sdvsync.mods.ModFileManager
 import com.sdvsync.mods.ModManifestParser
 import com.sdvsync.mods.api.NexusModSource
 import com.sdvsync.mods.api.SmapiUpdateChecker
+import com.sdvsync.play.PlaySyncEngine
+import com.sdvsync.play.SyncBaselineStore
 import com.sdvsync.saves.SaveBackupManager
 import com.sdvsync.saves.SaveBundleManager
 import com.sdvsync.saves.SaveFileManager
@@ -38,6 +41,7 @@ import com.sdvsync.ui.viewmodels.LoginViewModel
 import com.sdvsync.ui.viewmodels.ModBrowseViewModel
 import com.sdvsync.ui.viewmodels.ModDetailViewModel
 import com.sdvsync.ui.viewmodels.ModManagerViewModel
+import com.sdvsync.ui.viewmodels.PlayViewModel
 import com.sdvsync.ui.viewmodels.SaveViewerViewModel
 import com.sdvsync.ui.viewmodels.SettingsViewModel
 import com.sdvsync.ui.viewmodels.SyncDetailViewModel
@@ -95,6 +99,14 @@ val appModule = module {
     single { SyncHistoryStore(androidContext()) }
     factory { SyncEngine(androidContext(), get(), get(), get(), get(), get(), get()) }
 
+    // Play: always Cinderbox's folder, whatever save location is chosen for manual syncing
+    single { SyncBaselineStore(androidContext(), get()) }
+    single {
+        val saves = SaveFileManager(get()) { SaveLocation(AllFilesAccess(), CinderboxPaths.SAVES_DIR) }
+        val syncEngine = SyncEngine(androidContext(), get(), saves, get(), get(), get(), get())
+        PlaySyncEngine(androidContext(), get(), get(), get(), get(), saves, syncEngine, get(), get(), get())
+    }
+
     // Mod management
     single { ModManifestParser() }
     single { ModFileManager(androidContext(), get()) }
@@ -107,6 +119,7 @@ val appModule = module {
     // ViewModels
     viewModel { LoginViewModel(get()) }
     viewModel { DashboardViewModel(androidContext(), get(), get(), get(), get(), get(), get(), get(), get()) }
+    viewModel { PlayViewModel(androidContext(), get()) }
     viewModel { SyncDetailViewModel(androidContext(), get(), get(), get(), get(), get(), get(), get(), get()) }
     viewModel { SettingsViewModel(androidContext(), get(), get(), get(), get(), get(), get(), get()) }
     viewModel { SyncLogViewModel(get()) }

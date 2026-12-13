@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Cinderbox Companion</string>
+    <string name="app_name">Companion Sync Play</string>
 
     <!-- Common actions -->
     <string name="action_back">Back</string>
@@ -70,6 +70,35 @@
     <string name="sync_pushing">Uploading save\u2026</string>
     <string name="sync_complete">Sync complete</string>
     <string name="sync_failed">Sync failed: %1$s</string>
+    <!-- Play -->
+    <string name="play_button">Sync &amp; Play</string>
+    <string name="play_finish">Finish &amp; Sync</string>
+    <string name="play_resume">Back to Game</string>
+    <string name="play_anyway">Play Anyway</string>
+    <string name="play_hint">Gets your latest saves from Steam, then opens Cinderbox. Close the game first if it is still running.</string>
+    <string name="play_hint_active">Each in-game day uploads by itself. When you have closed the game, tap Finish &amp; Sync.</string>
+    <string name="play_progress_checking">Comparing saves with Steam\u2026</string>
+    <string name="play_finished">Everything is already on Steam</string>
+    <string name="play_problem_title">Sync Problem</string>
+    <string name="play_error_not_installed">Cinderbox is not installed. Set it up from the Download tab first.</string>
+    <string name="play_error_legacy_layout">There are still saves in the old Cinderbox folder (%1$s). Move them from Settings first, so none are missed.</string>
+    <string name="play_error_unverified">The copy could not be confirmed afterwards. Try syncing again.</string>
+    <string name="play_error_cloud_newer">Steam has a newer save for %1$s. Close the game, tap Finish &amp; Sync, then Sync &amp; Play to get it.</string>
+    <string name="play_error_launch">Could not open Cinderbox: %1$s</string>
+    <string name="play_conflict_title">Which save do you want?</string>
+    <string name="play_conflict_message">%1$s is different on this device and on Steam, and it is not clear which should win. The other copy is kept as a backup in this app.</string>
+    <string name="play_keep_device">This device: %1$s</string>
+    <string name="play_keep_cloud">Steam: %1$s</string>
+    <string name="play_save_summary">%1$s (%2$dh %3$dm played)</string>
+    <string name="play_unreadable_save">details unavailable</string>
+    <string name="play_session_channel">Save uploads while playing</string>
+    <string name="play_session_alert_channel">Save conflicts</string>
+    <string name="play_session_title">Syncing Stardew saves</string>
+    <string name="play_session_watching">Uploads to Steam after each in-game day</string>
+    <string name="play_session_retrying">Will try again: %1$s</string>
+    <string name="play_session_conflict">%1$s also changed on Steam. Open the app to choose which save to keep.</string>
+    <string name="play_session_needs_attention">Open the app to choose which save to keep</string>
+
     <string name="sync_conflict_title">Save Conflict</string>
     <string name="sync_conflict_message">Cloud and local saves differ. Which version do you want to keep?</string>
     <string name="sync_keep_cloud">Keep Cloud</string>
