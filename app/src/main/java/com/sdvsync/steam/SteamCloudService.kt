@@ -106,16 +106,7 @@ class SteamCloudService(private val clientManager: SteamClientManager, private v
         .filter { it.saveFolderName != null }
         .groupBy { it.saveFolderName!! }
         .mapValues { (_, files) ->
-            files.groupBy { it.baseName }.map { (_, dupes) ->
-                if (dupes.size == 1) {
-                    dupes.first()
-                } else {
-                    // Prefer canonical prefix (%WinAppDataRoaming%), fall back to longest prefix
-                    dupes.firstOrNull { it.pathPrefix.contains("%WinAppDataRoaming%") }
-                        ?: dupes.maxByOrNull { it.pathPrefix.length }
-                        ?: dupes.first()
-                }
-            }
+            files.groupBy { it.baseName }.map { (_, copies) -> canonicalCopy(copies) }
         }
 
     /**

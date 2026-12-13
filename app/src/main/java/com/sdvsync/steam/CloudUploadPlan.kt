@@ -2,6 +2,13 @@ package com.sdvsync.steam
 
 import java.security.MessageDigest
 
+/**
+ * Steam can hold the same save file under several paths if it was once uploaded to a wrong one.
+ * Reads and writes must agree on which copy counts: the one the desktop game uses.
+ */
+internal fun canonicalCopy(copies: List<CloudFile>): CloudFile =
+    copies.firstOrNull { it.fullPath.contains("%WinAppDataRoaming%") } ?: copies.first()
+
 internal fun planCloudUploads(
     saveFolderName: String,
     files: Map<String, ByteArray>,
@@ -16,9 +23,7 @@ internal fun planCloudUploads(
     )
     val existing = existingFiles.filter { it.saveFolderName == saveFolderName }
         .groupBy { it.baseName }
-        .mapValues { (_, copies) ->
-            copies.firstOrNull { it.fullPath.contains("%WinAppDataRoaming%") } ?: copies.first()
-        }
+        .mapValues { (_, copies) -> canonicalCopy(copies) }
     val directory = existing.values.firstOrNull { it.fullPath.contains("%WinAppDataRoaming%") }
         ?.fullPath?.substringBeforeLast('/')
         ?: existing.values.firstOrNull()?.fullPath?.substringBeforeLast('/')
