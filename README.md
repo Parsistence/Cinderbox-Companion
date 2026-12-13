@@ -1,3 +1,30 @@
+# Cinderbox Companion: Sync Play
+
+A fork of [Cinderbox Companion](https://github.com/ObfuscatedVoid/Cinderbox-Companion) that adds a
+**Sync & Play** button, so Stardew Valley saves move between the PC and an Android handheld without
+manual pulling and pushing. No root needed. It installs next to the original app.
+
+1. **Sync & Play** compares every save with Steam Cloud, gets or uploads whatever changed, and opens Cinderbox.
+2. While you play, each in-game day is uploaded as soon as the game has saved it.
+3. After closing the game, **Finish & Sync** does a last check and stops watching. If you forget,
+   the next Sync & Play uploads what is missing.
+
+How it avoids losing progress:
+
+- It remembers the last synced state of each save. If only one side changed, that side wins. If both
+  changed, it asks, whatever the in-game dates say.
+- The copy being replaced is backed up first. While playing, Steam's copy is backed up once per
+  session rather than once per in-game day.
+- Saves are never replaced on the device while the game may be running.
+- Every transfer is checked afterwards before it counts as synced.
+
+Limits: the app can't tell whether the game is running, so close it before Sync & Play. On the PC,
+let Steam finish syncing before you switch. Only Cinderbox saves are covered, not the official Android port.
+
+The rest of this README is from the original project.
+
+---
+
 # Cinderbox Companion
 
 A companion app for Stardew Valley on Android. Syncs save files with Steam Cloud, downloads game files, and manages SMAPI mods — all from your phone.
